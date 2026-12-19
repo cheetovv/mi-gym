@@ -1,3 +1,5 @@
+//NOTAS DE CAMBIOS
+//cambio de formato para mejorar la lectura
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,10 +19,39 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const PLATES=['var(--red)','var(--blue)','var(--yel)','var(--ok)'];
 const LS='gymlog-v1';
 
-let S={routines:{},days:{},prefs:{goal:3,rest:90}};
-try{const j=JSON.parse(localStorage.getItem(LS));if(j){S.routines=j.routines||{};S.days=j.days||{};S.prefs={...S.prefs,...j.prefs}}}catch(e){}
-const TABS={hoy:'Hoy',racha:'Racha',rutinas:'Rutinas',progreso:'Progreso'};
-let tab='hoy',editing=null,selEx=null;
+//cambio de formato [Sabado, 19 de Diciembre]
+let S = {
+    routines: {},
+    days: {},
+    prefs: {
+        goal: 3,
+        rest: 90
+    }
+};
+
+try {
+    const j = JSON.parse(localStorage.getItem(LS));
+
+    if (j) {
+        S.routines = j.routines || {};
+        S.days = j.days || {};
+        S.prefs = {
+            ...S.prefs,
+            ...j.prefs
+        };
+    }
+} catch (e) {}
+
+const TABS = {
+    hoy: 'Hoy',
+    racha: 'Racha',
+    rutinas: 'Rutinas',
+    progreso: 'Progreso'
+};
+
+let tab = 'hoy',
+    editing = null,
+    selEx = null;
 
 /* ---------- guardado en el dispositivo (localStorage) ---------- */
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('No se pudo guardar: almacenamiento lleno o bloqueado')}};
@@ -60,19 +91,47 @@ function history(){
   }return Object.values(m).sort((a,b)=>b.s.at(-1).k.localeCompare(a.s.at(-1).k));
 }
 
+//cambio de formato [Sabado 19 de Diciembre]
 /* ---------- vistas ---------- */
-function vHoy(){
-  const k=today(),d=S.days[k],dw=dow(new Date());
-  let h=`<h1>${esc(nice(k))}</h1>`;
-  if(!d||(!d.ex?.length&&d.status!=='rest')){
-    const rs=Object.values(S.routines).sort((a,b)=>(b.days.includes(dw))-(a.days.includes(dw))||a.name.localeCompare(b.name));
-    h+=`<p class="sub">¿Qué toca hoy?</p>`;
-    if(!rs.length)h+=`<div class="card empty">Aún no tienes rutinas.<br><br><button class="btn p" data-a="go" data-t="rutinas">Crear mi rutina</button></div>`;
-    h+=rs.map((r,i)=>`<button class="pick ${r.days.includes(dw)?'hl':''}" data-a="start" data-r="${esc(r.id)}"><span class="disc" style="--c:${PLATES[i%4]}">${r.ex.length}</span><span class="sp"><b>${esc(r.name)}</b><small>${r.days.includes(dw)?'Toca hoy · ':''}${r.ex.map(e=>esc(e.name)).slice(0,3).join(', ')}${r.ex.length>3?'…':''}</small></span></button>`).join('');
-    h+=`<div class="row" style="margin-top:6px"><button class="btn sp" data-a="start" data-r="">Entreno libre</button><button class="btn sp" data-a="rest">Hoy descanso</button></div>`;
-    if(status(k)==='gym')h+=`<p class="sub" style="margin-top:12px">Hoy ya está marcado como día de gym.</p>`;
-    return h;
-  }
+function vHoy() {
+    const k = today(), d = S.days[k], dw = dow(new Date());
+
+    let h = `<h1>${esc(nice(k))}</h1>`;
+
+    if (!d || (!d.ex?.length && d.status !== 'rest')) {
+        const rs = Object.values(S.routines).sort((a, b) =>
+            (b.days.includes(dw)) - (a.days.includes(dw)) ||
+            a.name.localeCompare(b.name)
+        );
+
+        h += `<p class="sub">¿Qué toca hoy?</p>`;
+
+        if (!rs.length) {
+            h += `<div class="card empty">Aún no tienes rutinas.<br><br><button class="btn p" data-a="go" data-t="rutinas">Crear mi rutina</button></div>`;
+        }
+
+        h += rs.map((r, i) =>
+            `<button class="pick ${r.days.includes(dw) ? 'hl' : ''}" data-a="start" data-r="${esc(r.id)}">
+                <span class="disc" style="--c:${PLATES[i % 4]}">${r.ex.length}</span>
+                <span class="sp">
+                    <b>${esc(r.name)}</b>
+                    <small>${r.days.includes(dw) ? 'Toca hoy · ' : ''}${r.ex.map(e => esc(e.name)).slice(0, 3).join(', ')}${r.ex.length > 3 ? '…' : ''}</small>
+                </span>
+            </button>`
+        ).join('');
+
+        h += `<div class="row" style="margin-top:6px">
+            <button class="btn sp" data-a="start" data-r="">Entreno libre</button>
+            <button class="btn sp" data-a="rest">Hoy descanso</button>
+        </div>`;
+
+        if (status(k) === 'gym') {
+            h += `<p class="sub" style="margin-top:12px">Hoy ya está marcado como día de gym.</p>`;
+        }
+
+        return h;
+    }
+     
   if(d.status==='rest'&&!d.ex?.length)return h+`<div class="card empty"><div class="big" style="font-size:34px;color:var(--ink)">Día de descanso</div>Tu racha sigue viva. Recupera bien.<br><br><button class="btn" data-a="unrest">Mejor sí entreno</button></div>`;
   const tot=d.ex.reduce((a,e)=>a+e.sets.length,0),dn=doneSets(d),vol=d.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
   h+=`<p class="sub" style="margin:0">${esc(d.rname||'Entreno libre')}</p><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="row" style="font-size:14px;color:var(--mut);margin-bottom:12px"><span><b class="num" style="font-size:18px;color:var(--ink)">${dn}/${tot}</b> series</span><span class="sp"></span><span><b class="num" style="font-size:18px;color:var(--ink)">${fmt(vol)}</b> kg movidos</span></div>`;
