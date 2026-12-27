@@ -394,7 +394,9 @@
             <textarea id="note" placeholder="Notas del día (cómo te sentiste, molestias…)">${esc(d.note || '')}</textarea>
         </div>
 
-        <button class="ghost" data-a="reset">Cambiar rutina de hoy</button>`;
+        <button class="ghost" data-a="reset">Cambiar rutina de hoy</button>
+        <button class="ghost" data-a="undoex">Deshacer</button>`;
+        
 
         return h;
     }
@@ -939,6 +941,9 @@
         touch('d-' + k);
     };
 
+    let eliminado;
+    let posicion;
+
     document.addEventListener('click', async ev => {
         const b = ev.target.closest('[data-a]');
 
@@ -1025,10 +1030,23 @@
 
             case 'delex':
                 if (await ask(`¿Quitar ${e.name} de hoy?`, 'Quitar')) {
-                    d.ex.splice(+b.dataset.e, 1);
+                    posicion = +b.dataset.e;
+                    eliminado = d.ex.splice(+b.dataset.e, 1);
+                    console.log("posicion: " + posicion + ". eliminado: ", eliminado[0  ]);
                     sync();
                 }
 
+                render();
+                break;
+
+            case 'undoex':
+                if(eliminado === undefined){
+                    break;
+                } 
+                d.ex.splice(posicion, 0, eliminado[0]);
+                eliminado = undefined;
+                console.log("restaurado");
+                sync();
                 render();
                 break;
 
